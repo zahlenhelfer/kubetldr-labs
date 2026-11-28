@@ -30,6 +30,19 @@ kubectl set env deploy/reindeer-tracker -n reindeer ROUTE_API_URL=http://route-a
 ```
 </details>
 
+## k3s variant
+
+The same crash loop without kind, on a single-node [k3s](https://docs.k3s.io/) cluster. Needs Linux (a VM on macOS), `sudo`, and `kubectl` installed **before** k3s ([install kubectl](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/)).
+
+```bash
+./k3s-setup.sh                      # k3s + reindeer-tracker, waits until the crash loop is running
+sudo -i
+export KUBECONFIG=/etc/rancher/k3s/k3s.yaml   # admin kubeconfig (system:masters): root only, never copy it
+kubectl logs deploy/reindeer-tracker -n reindeer
+```
+
+**Task:** same as above. Check with `./k3s-verify.sh`, remove everything with `./k3s-cleanup.sh`.
+
 ## CKA tip
 
 `Last State: Terminated, Exit Code: 1` means the app crashed. Without `-p` / `--previous` you only see the current attempt.
