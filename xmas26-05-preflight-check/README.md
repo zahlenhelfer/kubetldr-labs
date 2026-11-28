@@ -21,6 +21,19 @@ kubectl events -A --types=Warning                                               
 
 `setup.sh` fails if the cluster can't be green — restart counts can't be reset, so pods that restarted earlier (e.g. in `kube-system` after your laptop slept) need a fresh cluster: `kind delete cluster --name sleigh-prod && ./setup.sh`. It also deletes old `Warning` events from the earlier labs (they expire after one hour anyway).
 
+## k3s variant
+
+The same pre-flight check on a single-node [k3s](https://docs.k3s.io/) cluster. Needs Linux (a VM on macOS), `sudo`, and `kubectl` installed **before** k3s ([install kubectl](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/)).
+
+```bash
+./k3s-setup.sh                      # k3s in the green state (paddock with the fixed lockdown, sleigh Job, ...)
+sudo -i
+export KUBECONFIG=/etc/rancher/k3s/k3s.yaml   # admin kubeconfig (system:masters): root only, never copy it
+cd <this folder> && ./preflight.sh
+```
+
+Differences to kind: check 1 shows one node and the k3s context (`default`); check 2 also lists k3s' finished `helm-install-*` job pods, which may show a restart count from retries during installation (`k3s-setup.sh` ignores finished pods for that reason), and check 3 skips them because they are `Succeeded` — the comma-AND at work. Remove everything with `./k3s-cleanup.sh`.
+
 ## Why these five
 
 | Check | What green looks like | Door |
