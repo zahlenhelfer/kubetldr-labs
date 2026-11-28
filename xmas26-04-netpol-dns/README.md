@@ -67,6 +67,19 @@ Full policy: [`lockdown-fixed.yaml`](lockdown-fixed.yaml) → `kubectl apply -f 
 - **Ports are pod ports:** kindnet evaluates policies after the Service DNAT, so the rule sees the CoreDNS pod and its port. On a platform where the DNS pods listen on another port than the Service (e.g. 5353), allow that port.
 - **Technical check:** [`check-04.sh`](check-04.sh) (run after `./setup.sh`) tests by name, by Service IP and by pod IP, applies the fix and restores the broken state.
 
+## k3s variant
+
+The same lockdown on a single-node [k3s](https://docs.k3s.io/) cluster. k3s enforces NetworkPolicies with its embedded controller (kube-router's netpol library) unless started with `--disable-network-policy`, and its CoreDNS carries the same `k8s-app: kube-dns` label and listens on port 53. Needs Linux (a VM on macOS), `sudo`, and `kubectl` installed **before** k3s ([install kubectl](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/)).
+
+```bash
+./k3s-setup.sh                      # k3s, the paddock, then the lockdown (waits until DNS fails)
+sudo -i
+export KUBECONFIG=/etc/rancher/k3s/k3s.yaml   # admin kubeconfig (system:masters): root only, never copy it
+kubectl logs deploy/reindeer -n paddock --tail=3
+```
+
+**Task:** same as above (`lockdown-fixed.yaml` is the solution here too). Check with `./k3s-verify.sh`, remove everything with `./k3s-cleanup.sh`.
+
 ## CKA tip
 
 IP works, name fails? Check egress on port 53. And an empty `podSelector: {}` selects ALL pods in the namespace — had the policy also listed `Ingress` without ingress rules, the sleighs would reject the reindeer too.

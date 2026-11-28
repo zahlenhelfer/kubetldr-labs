@@ -41,6 +41,19 @@ kubectl set resources deploy/toy-painter -n workshop --requests=cpu=1     # 1 = 
 The other fix — right-sizing the over-booked `gift-wrapper` — is usually the better one in real clusters.
 </details>
 
+## k3s variant
+
+The same scenario on a single-node [k3s](https://docs.k3s.io/) cluster. Needs Linux (a VM on macOS) with **at least 4 vCPUs**, `sudo`, and `kubectl` installed **before** k3s ([install kubectl](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/)). `k3s-setup.sh` reserves the CPUs above 4 for the system (kubelet `system-reserved`, via a k3s config drop-in), so the node offers exactly 4 allocatable CPUs; metrics-server is packaged with k3s.
+
+```bash
+./k3s-setup.sh                      # k3s, 4 allocatable CPUs, gift-wrapper + toy-painter
+sudo -i
+export KUBECONFIG=/etc/rancher/k3s/k3s.yaml   # admin kubeconfig (system:masters): root only, never copy it
+kubectl describe pod -n workshop -l app=toy-painter
+```
+
+One node instead of three, and the k3s server node is schedulable (no control-plane taint), so the event reads `0/1 nodes are available: 1 Insufficient cpu.` **Task:** same as above. Check with `./k3s-verify.sh`, remove everything with `./k3s-cleanup.sh`.
+
 ## CKA tip
 
 Scheduling = requests. `Insufficient cpu` on idle nodes? Don't trust `top` — sum up the requests in **Allocated resources**. And if a container sets only a limit, Kubernetes copies the limit into the request, so the limit decides placement after all ([Resource Management for Pods and Containers](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)).
