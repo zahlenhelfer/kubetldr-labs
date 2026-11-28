@@ -35,3 +35,13 @@ k3s_cleanup() {
   [ -x /usr/local/bin/k3s-uninstall.sh ] && sudo /usr/local/bin/k3s-uninstall.sh
   ok "k3s removed"
 }
+
+# k3s_wait_for_log <namespace> <deployment> <pattern> [timeout-seconds]
+# Polls the last log line instead of a fixed sleep.
+k3s_wait_for_log() {
+  local ns=$1 deploy=$2 pattern=$3 timeout=${4:-60} waited=0
+  until kk -n "$ns" logs "deploy/$deploy" --tail=1 2>/dev/null | grep -q "$pattern"; do
+    [ "$waited" -ge "$timeout" ] && return 1
+    sleep 3; waited=$((waited + 3))
+  done
+}
