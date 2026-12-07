@@ -12,5 +12,5 @@ ensure_k3s
 k() { kk "$@"; }
 
 run_steps
-step "Done. Explore further as root:  sudo -i; export KUBECONFIG=/etc/rancher/k3s/k3s.yaml; kubectl -n $NS get deploy web -o yaml --show-managed-fields"
+step "Done. Explore further as root:  sudo -i; export KUBECONFIG=/etc/rancher/k3s/k3s.yaml; kubectl -n $NS get deploy web -o yaml"
 echo "Remove k3s with ./k3s-cleanup.sh"

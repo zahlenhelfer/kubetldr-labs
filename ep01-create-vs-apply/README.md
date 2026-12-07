@@ -15,8 +15,6 @@ Every step runs in the namespace `ep01` on a scratch copy of [`web.yaml`](web.ya
 | 2 | `kubectl apply` on the created object → warning about the missing `last-applied-configuration` annotation, then `configured` |
 | 3 | `apply` → `created`, `diff` preview (`replicas: 2` → `5`), `configured`, `unchanged` |
 | 4 | the `last-applied-configuration` annotation kubectl uses for the three-way merge |
-| 5 | `apply --server-side` → `serverside-applied`, field managers `kubectl-last-applied` and `kubectl` in `managedFields` |
-| 6 | a second field manager (`ci`) wants `replicas: 3` → `Apply failed with 1 conflict: conflict with "kubectl": .spec.replicas` |
 
 Outputs checked against Kubernetes v1.37 (kubectl v1.37.3).
 
@@ -25,7 +23,7 @@ Outputs checked against Kubernetes v1.37 (kubectl v1.37.3).
 A single-node [k3s](https://docs.k3s.io/) cluster. Needs Linux (a VM on macOS, e.g. Multipass or Lima), `sudo`, `curl`, and `kubectl` installed **before** k3s ([install kubectl](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/)) — the k3s installer is told not to add its own `kubectl` symlink.
 
 ```bash
-./k3s-lab.sh        # installs k3s if missing, waits for the node, runs steps 1-6
+./k3s-lab.sh        # installs k3s if missing, waits for the node, runs steps 1-4
 ./k3s-cleanup.sh    # removes k3s again
 ```
 
@@ -34,7 +32,7 @@ kubectl runs as root with the k3s admin kubeconfig `/etc/rancher/k3s/k3s.yaml` (
 ```bash
 sudo -i
 export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
-kubectl -n ep01 get deploy web -o yaml --show-managed-fields
+kubectl -n ep01 get deploy web -o yaml
 ```
 
 The deployment controller runs on k3s, so you will also see `web` scale from 2 to 5 pods — `kubectl -n ep01 get pods`.

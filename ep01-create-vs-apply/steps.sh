@@ -2,7 +2,7 @@
 # kube tl;dr EP01 — the lab steps, shared by lab.sh (kind) and k3s-lab.sh (k3s).
 # Source it after defining k(): a function that runs kubectl against the lab cluster.
 # Every step runs in its own namespace "ep01" on a scratch copy of web.yaml.
-# Not run with `set -e` on purpose: steps 1 and 6 are supposed to fail.
+# Not run with `set -e` on purpose: step 1 is supposed to fail.
 
 NS=${NS:-ep01}
 
@@ -37,16 +37,6 @@ run_steps() {
   step "4. kubectl's memory: the last-applied-configuration annotation"
   k -n "$NS" get deploy web -o jsonpath='{.metadata.annotations.kubectl\.kubernetes\.io/last-applied-configuration}'
   echo
-
-  step "5. Server-side apply: field managers in managedFields"
-  k -n "$NS" apply --server-side -f "$f"
-  k -n "$NS" get deploy web -o yaml --show-managed-fields | grep -A1 "manager:"
-
-  step "6. A second field manager wants replicas: 3 -> conflict"
-  sed 's/replicas: 5/replicas: 3/' "$f" > web-ci.yaml
-  k -n "$NS" apply --server-side --field-manager=ci -f web-ci.yaml
-  echo "exit code: $?"
-  note "take over on purpose with --force-conflicts, or drop replicas from the ci manifest"
 
   cd - >/dev/null || return 1
   rm -rf "$work"
