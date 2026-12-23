@@ -41,12 +41,12 @@ expect() {
   ok "as expected"
 }
 
-# show_from: how Kubernetes understood the policy, one "From:" block per door
+# show_from: how Kubernetes understood the policy, one "From:" block per gate
 show_from() {
-  local doors
+  local gates
   k -n data describe networkpolicy db-allow-api | sed -n '/Allowing ingress/,/Not affecting/p' | sed '$d'
-  doors=$(k -n data describe networkpolicy db-allow-api | grep -c '^ *From:')
-  echo "From blocks (doors): $doors"
+  gates=$(k -n data describe networkpolicy db-allow-api | grep -c '^ *From:')
+  echo "From blocks (gates): $gates"
 }
 
 run_steps() {
@@ -61,12 +61,12 @@ run_steps() {
   step "1. No policy: no walls, everyone gets in"
   expect open open open open
 
-  step "2. One dash: one door, two checks (AND)"
+  step "2. One dash: one gate, two checks (AND)"
   k apply -f policy-one-dash.yaml || fail "could not apply policy-one-dash.yaml"
   show_from
   expect open blocked blocked blocked
 
-  step "3. Extra dash: two doors, one check each (OR)"
+  step "3. Extra dash: two gates, one check each (OR)"
   diff policy-one-dash.yaml policy-extra-dash.yaml
   k apply -f policy-extra-dash.yaml || fail "could not apply policy-extra-dash.yaml"
   show_from

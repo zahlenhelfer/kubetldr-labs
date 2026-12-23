@@ -27,7 +27,7 @@ One dash too many in a NetworkPolicy, and you open your database to everyone nex
         matchLabels: {app: api}
 ```
 
-Think of doors: every dash under `from` is a door, every selector under it is a check at that door.
+Think of a checkpoint for traffic: every dash under `from` is a barrier gate, every selector under it is a check at that gate. The barrier only goes up when every check at that gate passes.
 
 ## What the lab shows
 
@@ -81,7 +81,7 @@ kubectl runs as root with the k3s admin kubeconfig `/etc/rancher/k3s/k3s.yaml` (
 
 ## CKA tip
 
-Run `kubectl describe networkpolicy` and count the `From:` blocks. Each one is a door.
+Run `kubectl describe networkpolicy` and count the `From:` blocks. Each one is a gate.
 
 ## Sources
 

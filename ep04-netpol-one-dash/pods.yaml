@@ -1,4 +1,4 @@
-# Two buildings: "data" (home of the database) and "shop" (next door).
+# Two sites: "data" (home of the database) and "shop" (next door).
 # Clients reuse the Postgres image because it ships pg_isready.
 apiVersion: v1
 kind: Namespace
