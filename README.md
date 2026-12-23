@@ -9,6 +9,7 @@ Weekly episodes: a new short every Tuesday from 2027-01-05.
 |---|---|---|
 | EP01 (Tue 2027-01-05) | `kubectl create` vs. `kubectl apply` | [`ep01-create-vs-apply`](ep01-create-vs-apply/) |
 | EP02 | `kubectl debug` and distroless | [`ep02-kubectl-debug`](ep02-kubectl-debug/) (coming soon) |
+| EP04 (Tue 2027-01-26) | NetworkPolicy: one dash decides between AND and OR | [`ep04-netpol-one-dash`](ep04-netpol-one-dash/) |
 
 ### XMAS26 Advent Edition
 
