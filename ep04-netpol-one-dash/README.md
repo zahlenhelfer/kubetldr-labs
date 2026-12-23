@@ -36,9 +36,9 @@ A Postgres pod `db` runs in the namespace `data`. Four client pods try to reach 
 | Client | No policy | One dash (AND) | Extra dash (OR) |
 |---|---|---|---|
 | `shop/api` | open | open | open |
-| `shop/debug` | open | blocked | **open** |
+| `shop/frontend` | open | blocked | **open** |
 | `data/api` | open | blocked | **open** |
-| `data/debug` | open | blocked | blocked |
+| `data/frontend` | open | blocked | blocked |
 
 | Step | What you will see |
 |---|---|

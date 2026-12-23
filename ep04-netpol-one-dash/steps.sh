@@ -4,7 +4,7 @@
 # sourcing a helper from ../xmas26-common that provides step(), ok() and fail().
 # Not run with `set -e` on purpose: the wrong indents in step 4 are supposed to fail.
 
-CLIENTS="shop/api shop/debug data/api data/debug"
+CLIENTS="shop/api shop/frontend data/api data/frontend"
 
 # probe <namespace/pod>: prints open, blocked, or error(<exit code>)
 # pg_isready exit codes: 0 = accepting connections, 2 = no response
@@ -34,7 +34,7 @@ expect() {
   # shellcheck disable=SC2086  # split the results into one argument per client
   set -- $got
   for client in $CLIENTS; do
-    printf '  %-11s -> db:5432   %s\n' "$client" "$1"
+    printf '  %-13s -> db:5432   %s\n' "$client" "$1"
     shift
   done
   [ "$got" = "$want" ] || fail "expected: $want (is NetworkPolicy enforced in this cluster?)"

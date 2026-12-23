@@ -56,9 +56,9 @@ spec:
 apiVersion: v1
 kind: Pod
 metadata:
-  name: debug
+  name: frontend
   namespace: shop
-  labels: {app: debug}
+  labels: {app: frontend}
 spec:
   terminationGracePeriodSeconds: 0
   containers:
@@ -82,9 +82,9 @@ spec:
 apiVersion: v1
 kind: Pod
 metadata:
-  name: debug
+  name: frontend
   namespace: data
-  labels: {app: debug}
+  labels: {app: frontend}
 spec:
   terminationGracePeriodSeconds: 0
   containers:
