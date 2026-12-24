@@ -50,7 +50,7 @@ A Postgres pod `db` runs in the namespace `data`. Four client pods try to reach 
 
 The steps live in [`steps.sh`](steps.sh) and are the same for both cluster variants. Every step checks the table above and stops if the result differs.
 
-<!-- TODO: add the tested versions after the first run on kind and k3s -->
+Checked on kind with Kubernetes v1.37.0 (all steps, real traffic). <!-- TODO: k3s run -->
 
 ## kind variant
 
