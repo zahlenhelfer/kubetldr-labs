@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# kube tl;dr EP03 — print web.yaml: a small Deployment plus a ConfigMap with a long redirect list.
+# kube tl;dr EP03 — print configmap.yaml: one ConfigMap with a long redirect list.
 #
-#   ./gen-web.sh yesterday > web.yaml    # 6716 redirects: kubectl apply still works
-#   ./gen-web.sh today     > web.yaml    # one more line:  kubectl apply fails
+#   ./gen-configmap.sh yesterday > configmap.yaml    # 6716 redirects: kubectl apply still works
+#   ./gen-configmap.sh today     > configmap.yaml    # one more line:  kubectl apply fails
 #
 # The file is generated because it is about 280 KB. 6716 redirects of this length are the most that fit
 # in the namespace ep03 (name and namespace are part of the copy, too).
@@ -15,27 +15,6 @@ case "${1:-}" in
 esac
 
 cat <<'YAML'
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: web
-spec:
-  replicas: 2
-  selector:
-    matchLabels: {app: web}
-  template:
-    metadata:
-      labels: {app: web}
-    spec:
-      containers:
-      - name: web
-        image: nginx:1.27
-        volumeMounts:
-        - {name: redirects, mountPath: /etc/nginx/redirects}
-      volumes:
-      - name: redirects
-        configMap: {name: redirects}
----
 apiVersion: v1
 kind: ConfigMap
 metadata:

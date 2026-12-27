@@ -53,10 +53,10 @@ delete_a_key() {
 run_steps() {
   local work size
   work=$(mktemp -d)
-  ./gen-web.sh yesterday > "$work/yesterday.yaml" || fail "could not generate web.yaml"
-  ./gen-web.sh today > "$work/web.yaml" || fail "could not generate web.yaml"
+  ./gen-configmap.sh yesterday > "$work/yesterday.yaml" || fail "could not generate configmap.yaml"
+  ./gen-configmap.sh today > "$work/configmap.yaml" || fail "could not generate configmap.yaml"
   k create namespace "$NS" --dry-run=client -o yaml | k apply -f - >/dev/null || fail "could not create namespace $NS"
-  k -n "$NS" delete deployment/web configmap/redirects configmap/client-side configmap/no-copy configmap/server-side \
+  k -n "$NS" delete configmap/redirects configmap/client-side configmap/no-copy configmap/server-side \
     --ignore-not-found --wait=true >/dev/null
 
   step "1. Yesterday: kubectl apply works"
@@ -64,16 +64,15 @@ run_steps() {
   ok "applied"
 
   step "2. Today: one new line, same command"
-  diff "$work/yesterday.yaml" "$work/web.yaml"
-  expect_too_long k -n "$NS" apply -f "$work/web.yaml"
-  echo "annotations in web.yaml: $(grep -c annotations "$work/web.yaml")"
+  diff "$work/yesterday.yaml" "$work/configmap.yaml"
+  expect_too_long k -n "$NS" apply -f "$work/configmap.yaml"
+  echo "annotations in configmap.yaml: $(grep -c annotations "$work/configmap.yaml")"
   ok "rejected, although the file has no annotations"
 
   step "3. The hidden copy: kubectl apply stores your whole manifest in an annotation"
   echo "kubectl describe says:   $(k -n "$NS" describe configmap redirects | grep '^Annotations:')"
   size=$(copy_size configmap/redirects)
   echo "copy on the ConfigMap:   $size bytes (limit: $LIMIT for all annotations together)"
-  echo "copy on the Deployment:  $(copy_size deployment/web) bytes"
   [ "$size" -gt 200000 ] || fail "expected a copy of more than 200000 bytes"
   ok "the copy is there, describe just does not show it"
 
@@ -85,7 +84,7 @@ run_steps() {
   ok "without the copy, client-side apply forgets to remove \"debug\"; server-side apply needs no copy"
 
   step "5. The fix: server-side apply"
-  k -n "$NS" apply --server-side -f "$work/web.yaml" || fail "server-side apply was supposed to work"
+  k -n "$NS" apply --server-side -f "$work/configmap.yaml" || fail "server-side apply was supposed to work"
   k -n "$NS" get configmap redirects -o yaml --show-managed-fields | grep -A 8 'managedFields:'
   size=$(copy_size configmap/redirects)
   echo "copy on the ConfigMap:   $size bytes"
@@ -93,7 +92,7 @@ run_steps() {
   ok "applied, the API server only notes field names"
 
   step "6. Stay with it: a plain apply on the same object fails again"
-  expect_too_long k -n "$NS" apply -f "$work/web.yaml"
+  expect_too_long k -n "$NS" apply -f "$work/configmap.yaml"
   ok "rejected again"
 
   rm -rf "$work"
