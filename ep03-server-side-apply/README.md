@@ -41,7 +41,7 @@ Step 4 in detail. You delete the key `debug` from your file, and someone else ha
 
 The steps live in [`steps.sh`](steps.sh) and are the same for both cluster variants. Every step checks its result and stops if it differs.
 
-Checked against a Kubernetes v1.38.0 API server (all steps). <!-- TODO: kind and k3s run with configmap.yaml -->
+Checked on k3s v1.37.4+k3s1 (Ubuntu) and against a Kubernetes v1.38.0 API server (all steps). <!-- TODO: kind run with configmap.yaml -->
 
 ## kind variant
 
