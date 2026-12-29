@@ -1,0 +1,7 @@
+# A namespace that enforces the Pod Security level "baseline".
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: guarded
+  labels:
+    pod-security.kubernetes.io/enforce: baseline

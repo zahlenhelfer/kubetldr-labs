@@ -1,0 +1,15 @@
+# The app from the short: a static Go binary on a distroless image, no shell inside.
+# The image is built locally and loaded into the cluster, so it is never pulled.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  containers:
+  - name: app
+    image: kubetldr/web:ep02
+    imagePullPolicy: Never
+    ports:
+    - containerPort: 8080

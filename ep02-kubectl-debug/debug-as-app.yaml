@@ -1,0 +1,5 @@
+# Partial container spec for `kubectl debug --custom`: run the debug container as the app's user.
+# 65532 is the "nonroot" user of the distroless images.
+securityContext:
+  runAsUser: 65532
+  runAsGroup: 65532
